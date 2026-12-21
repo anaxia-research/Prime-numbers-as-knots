@@ -1,0 +1,5 @@
+knots p: all 302 odd primes <= 2000; heights x: primes in [10^3, 10000000]
+sup R_p(x) = 0.0682, attained at p = 163, x = 1009
+largest five: [(0.0682, 163, 1009), (0.0649, 107, 1091), (0.0617, 1423, 1087), (0.0609, 1069, 1601), (0.0606, 1741, 1523)]
+median over p of sup_x R_p(x): 0.0388
+(6.6 s)

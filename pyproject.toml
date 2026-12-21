@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "primeknots"
+version = "0.1.0"
+description = "Primes as knots: linking numbers, Redei symbols, Borromean primes, and L-function tests (arithmetic topology)"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+dependencies = ["numpy", "matplotlib", "mpmath"]
+
+[project.optional-dependencies]
+pari = ["cypari2"]
+test = ["pytest"]
+
+[project.scripts]
+primeknots = "primeknots.cli:main"
+
+[tool.setuptools]
+packages = ["primeknots"]

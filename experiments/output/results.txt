@@ -1,0 +1,49 @@
+== 1. Primes as a link in a ball ==
+primes: [5, 13, 17, 29, 37, 41, 53, 61]
+max distance from the centre: 0.7937
+linking numbers of the curves equal the Legendre-symbol prediction: True
+prefix stable (first n-1 curves unchanged): True
+
+== 2. Borromean primes ==
+primes = 1 mod 4 up to 1000: 80; triples: 82160
+pairwise unlinked triples: 9100; Borromean triples: 4684 (fraction 0.5147 of the pairwise unlinked ones; Chebotarev predicts 1/2)
+first ten: [(5, 29, 181), (5, 29, 241), (5, 29, 349), (5, 29, 401), (5, 29, 661), (5, 29, 701), (5, 29, 761), (5, 41, 61), (5, 41, 349), (5, 41, 389)] (7.3 s)
+(13, 61, 937) is Borromean: True
+partners p3 <= 10000 of (13, 61): [13,61,p3]=+1: 76, -1: 68, discrepancy 8 = +0.080 sqrt(X), fraction -1: 0.4722
+partners p3 <= 100000 of (13, 61): [13,61,p3]=+1: 581, -1: 593, discrepancy -12 = -0.038 sqrt(X), fraction -1: 0.5051
+
+== 3. How each knot links with all primes: S_p(X) = sum_{q<=X} (-1)^lk2(p,q) ==
+p = 5: X = 1999993, linked fraction 0.50039, S_p(X)/sqrt(X) = -0.081, max |S_p(x)|/(sqrt(x) log x) over 10^4 <= x <= X: 0.025
+p = 13: X = 1999993, linked fraction 0.50041, S_p(X)/sqrt(X) = -0.086, max |S_p(x)|/(sqrt(x) log x) over 10^4 <= x <= X: 0.030
+p = 29: X = 1999993, linked fraction 0.50071, S_p(X)/sqrt(X) = -0.149, max |S_p(x)|/(sqrt(x) log x) over 10^4 <= x <= X: 0.026
+p = 61: X = 1999993, linked fraction 0.50043, S_p(X)/sqrt(X) = -0.091, max |S_p(x)|/(sqrt(x) log x) over 10^4 <= x <= X: 0.034
+
+== 4. Partial Euler products inside the critical strip ==
+L(s, chi_13), s = 0.55+10i: relative error of the product over primes <= 10^4, 10^5, 10^6: 2.15e-01, 1.12e-01, 1.36e-01
+L(s, chi_13), s = 0.75+10i: relative error of the product over primes <= 10^4, 10^5, 10^6: 2.66e-02, 8.21e-03, 7.70e-03
+L(s, chi_13), s = 1.0+10i: relative error of the product over primes <= 10^4, 10^5, 10^6: 1.79e-03, 3.41e-04, 2.05e-04
+zeta(s), s = 0.75+10i: |partial product| / |zeta(s)| at X = 10^6: 0.9859
+zeta(s), s = 1.5+10i: |partial product| / |zeta(s)| at X = 10^6: 1.0000
+
+== 5. Zeros on the critical line, checked against the argument principle ==
+linking L-function of the knot 5 (degree 1, conductor 5): T = 50, zeros on the line = 21, N(T) = 21.000000, all zeros with 0 < Im s < T on the line and simple: True (0.7 s)
+linking L-function of the knot 13 (degree 1, conductor 13): T = 50, zeros on the line = 29, N(T) = 29.000000, all zeros with 0 < Im s < T on the line and simple: True (0.7 s)
+linking L-function of the knot 17 (degree 1, conductor 17): T = 50, zeros on the line = 31, N(T) = 31.000000, all zeros with 0 < Im s < T on the line and simple: True (0.8 s)
+linking L-function of the knot 29 (degree 1, conductor 29): T = 50, zeros on the line = 35, N(T) = 35.000000, all zeros with 0 < Im s < T on the line and simple: True (0.8 s)
+linking L-function of the knot 37 (degree 1, conductor 37): T = 50, zeros on the line = 37, N(T) = 37.000000, all zeros with 0 < Im s < T on the line and simple: True (0.8 s)
+linking L-function of the knot 41 (degree 1, conductor 41): T = 50, zeros on the line = 38, N(T) = 38.000000, all zeros with 0 < Im s < T on the line and simple: True (0.6 s)
+linking L-function of the knot 53 (degree 1, conductor 53): T = 50, zeros on the line = 40, N(T) = 40.000000, all zeros with 0 < Im s < T on the line and simple: True (0.6 s)
+linking L-function of the knot 61 (degree 1, conductor 61): T = 50, zeros on the line = 41, N(T) = 41.000000, all zeros with 0 < Im s < T on the line and simple: True (0.6 s)
+linking L-function of the knot 937 (degree 1, conductor 937): T = 50, zeros on the line = 63, N(T) = 63.000000, all zeros with 0 < Im s < T on the line and simple: True (0.7 s)
+Redei Artin L-function of (13, 61) (degree 2, conductor 793): T = 30, zeros on the line = 37, N(T) = 37.000000, all zeros with 0 < Im s < T on the line and simple: True (0.4 s)
+Redei Artin L-function of (5, 29) (degree 2, conductor 145): T = 30, zeros on the line = 29, N(T) = 29.000000, all zeros with 0 < Im s < T on the line and simple: True (0.4 s)
+Redei Artin L-function of (5, 41) (degree 2, conductor 205): T = 30, zeros on the line = 31, N(T) = 31.000000, all zeros with 0 < Im s < T on the line and simple: True (0.4 s)
+L(s, 11a1) (degree 2, conductor 11): T = 50, zeros on the line = 36, N(T) = 36.000000, all zeros with 0 < Im s < T on the line and simple: True (0.6 s)
+L(s, Sym^2 11a1) (degree 3, conductor 121): T = 30, zeros on the line = 31, N(T) = 31.000000, all zeros with 0 < Im s < T on the line and simple: True (0.9 s)
+Jacobian of y^2 + (x^3+1) y = x^2 + x (abelian surface, degree 4, conductor 249): T = 20, zeros on the line = 21, N(T) = 21.000000, all zeros with 0 < Im s < T on the line and simple: True (0.9 s)
+
+== 6. The critical strip inside the sphere: exact area ==
+scale c = 0.05: exact area 4 pi c / sqrt(4 + c^2) = 0.314061, Monte Carlo 0.312180  (sphere area 4 pi = 12.566371)
+scale c = 0.1: exact area 4 pi c / sqrt(4 + c^2) = 0.627535, Monte Carlo 0.629512  (sphere area 4 pi = 12.566371)
+scale c = 0.5: exact area 4 pi c / sqrt(4 + c^2) = 3.047793, Monte Carlo 3.032705  (sphere area 4 pi = 12.566371)
+scale c = 1.0: exact area 4 pi c / sqrt(4 + c^2) = 5.619852, Monte Carlo 5.603627  (sphere area 4 pi = 12.566371)
