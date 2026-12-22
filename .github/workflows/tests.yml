@@ -11,6 +11,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - run: pip install numpy matplotlib mpmath pytest
+      - run: pip install numpy matplotlib mpmath pytest gmpy2
       - run: pip install cypari2 || echo "cypari2 not available; PARI tests will be skipped"
       - run: pytest -q
