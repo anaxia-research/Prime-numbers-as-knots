@@ -21,3 +21,7 @@ primeknots = "primeknots.cli:main"
 
 [tool.setuptools]
 packages = ["primeknots"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
