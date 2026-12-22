@@ -7,7 +7,10 @@ The package covers the analogy end to end:
 - it computes these invariants exactly;
 - it builds explicit curves in a ball whose linking numbers are the arithmetic ones;
 - it finds Borromean primes;
-- it tests the Riemann hypothesis numerically for the L-functions that prime knots and links carry.
+- it tests the Riemann hypothesis numerically for the L-functions that prime knots and links carry;
+- it builds the doubly-even codes behind the adinkras of one-dimensional supersymmetry (d4, e8, Golay), the Leech lattice from the Golay code with its 196560 minimal vectors, and the count 196884 of the moonshine module;
+- it computes the exact Ramond counts of Witten's extremal theories of three-dimensional gravity and checks their 2-adic laws, including the level 2 · 73727 · 1163263 where the naive comparison fails (Theorem F of the paper);
+- it computes the linking number of a modular knot with the trefoil (Ghys), the integer that ties the trefoil to the Dedekind eta function.
 
 ```python
 >>> from primeknots import lk2, redei_symbol
@@ -18,6 +21,8 @@ The package covers the analogy end to end:
 ```
 
 ![The primes 5, 13, ..., 61 as a link in a ball](figures/prime_link.png)
+
+![A generator matrix of the Golay code](figures/golay_generator.png)
 
 ## Install and run
 
@@ -35,7 +40,13 @@ python -m primeknots dictionary              # the knots-and-primes dictionary
 
 python experiments/run_all.py                # every figure and number in this README (about 40 s)
 python experiments/global_bound.py 2000 10000000   # the uniform constant over all knots p <= 2000 (7 s)
-pytest -q                                    # 34 tests
+python -m primeknots codes                   # d4, e8, Golay and their adinkras (15 s for the Golay adinkra)
+python -m primeknots leech                   # 196560 minimal vectors, theta series, 196884 = 196883 + 1
+python -m primeknots ramond 2000             # Theorems C and E for the Ramond counts up to n = 2000
+python -m primeknots trefoil RRLRL           # linking number of a modular knot with the trefoil
+python -m primeknots witness --L 21          # Theorem F at n = 2 * 73727 * 1163263 (72 s with gmpy2)
+python experiments/theorem_f.py              # the same, written to output/theorem_f.txt
+pytest -q                                    # 60 tests, about 1 minute
 ```
 
 | Module | Contents |
@@ -46,6 +57,12 @@ pytest -q                                    # 34 tests
 | `gauss.py` | Gauss's linking integral (exact per segment) and signed crossing counts |
 | `geometry.py` | Hopf link, Borromean rings, and *all primes as one link confined in a ball* |
 | `lfunctions.py` | L-functions of prime knots and links, zero verification, the critical strip on the sphere |
+| `codes.py` | binary codes, doubly-even and self-dual tests, d4, e8, the Golay code, adinkras as cube quotients |
+| `leech.py` | the Leech lattice from the Golay code, its 196560 minimal vectors, theta series, 196884 |
+| `ramond.py` | exact coefficients of t = (η(2τ)/η(τ))²⁴, the Faber data E_{k,r}, the Ramond counts h_n(k), Theorems C and E |
+| `hecke.py` | the table of c_r(n) mod 2⁶⁴, 8 × 8 Hecke blocks, the doubling matrix, Theorem F |
+| `modular.py` | Dedekind sums, the Rademacher function, Ghys's linking numbers with the trefoil |
+| `simulation.py` | the lattice-spacing bound of Beane, Davoudi and Savage, dispersion defects, finite information |
 | `draw.py`, `dictionary.py`, `cli.py` | figures, the dictionary, the command line |
 
 ## 1. Two primes: the linking number is a Legendre symbol
@@ -186,6 +203,65 @@ In this picture the Riemann hypothesis for an L-function says exactly that its z
 | H₁(M) | ideal class group | |
 | Alexander polynomial | Iwasawa polynomial | |
 
+## 7. Codes and adinkras
+
+An adinkra is the graph of a one-dimensional supersymmetric multiplet: vertices are the component fields, edges of N colours are the N supersymmetries. Doran, Faux, Gates, Hübsch, Iga, Landweber and Miller proved that the connected adinkra topologies for N supersymmetries are exactly the quotients of the N-cube by *doubly-even* binary codes of length N, codes all of whose words have weight divisible by four. `codes.py` builds the codes and the quotients.
+
+```python
+>>> from primeknots.codes import golay, Adinkra
+>>> G = golay()                              # the binary Golay code [24, 12, 8]
+>>> G.weight_enumerator()
+{0: 1, 8: 759, 12: 2576, 16: 759, 24: 1}
+>>> Adinkra(G)
+Adinkra(N=24, code k=12, vertices=4096, bosons=2048, fermions=2048, edges=49152)
+```
+
+The three codes supplied are d4 = {0000, 1111} (N = 4), the extended Hamming code e8 (N = 8, the code of the E8 lattice) and the Golay code (N = 24). The Golay code has 4096 words; the N = 24 adinkra has 4096 vertices; 4096 = 2¹² is also the dimension of the spinor of Spin(24) and the coefficient of t in the first Ramond count 24 + 4096 t of Section 9. The brute-force classification in `all_doubly_even_codes_of_length` confirms that the only doubly-even code of length 4 is d4 and that there are 30 doubly-even [8, 4] codes, all coordinate permutations of e8.
+
+## 8. The Leech lattice and 196884
+
+Conway's description of the Leech lattice: scale by √8; a vector of **Z**²⁴ lies in the lattice when all coordinates have one parity m, the coordinates congruent to m + 2 mod 4 form a Golay codeword, and the sum is 4m mod 8. `leech.py` enumerates the 196560 vectors of norm 4 in their three shapes (759 · 2⁷ + 24 · 2¹² + 1104), checks each one against Conway's conditions, and computes the theta series E₄³ − 720Δ. Dividing by Δ gives J + 24 = q⁻¹ + 24 + 196884 q + …, and 196884 = 196560 + 324 = 196883 + 1 is the first black-hole level of Witten's k = 1 extremal theory and the dimension of the smallest faithful representation of the Monster plus one.
+
+```python
+>>> from primeknots.leech import verify_minimal_vectors, moonshine_count
+>>> verify_minimal_vectors()
+{'count': 196560, 'distinct': 196560, 'all_in_lattice': True, 'all_norm_4': True}
+>>> moonshine_count()['J_plus_24_coefficients']
+{-1: 1, 0: 24, 1: 196884, 2: 21493760, 3: 864299970}
+```
+
+## 9. Ramond counts of extremal gravity and their 2-adic laws
+
+Witten's extremal N = 1 theories of central charge 12k have Ramond partition functions H_k = β_k + Σ_r E_{k,r} (4096 t)^r with t = (η(2τ)/η(τ))²⁴ = q ∏(1 + qⁿ)²⁴, the Ramond trace of 24 free fermions. `ramond.py` computes everything exactly: the coefficients c(n) of t (1, 24, 300, 2624, 18126, …), the Faber data E_{k,1} = 1, 48, 900, 10495, 90583, …, and the counts h_n(k). It checks
+
+- Theorem C, the doubling law c(2ᵃm) ≡ 2³ᵃ ω_a c(m) mod 2³ᵃ⁺⁸ for odd m;
+- Theorem E, v₂(h_n(k)) ≥ min(v₂(h_n(1)), 3a + 24 + 4 min(a, 1)), and the plain comparison v₂(h_n(k)) ≥ v₂(h_n(1)) for every n in range.
+
+`hecke.py` goes where exact arithmetic cannot. It tabulates c_r(n) mod 2⁶⁴ for r ≤ 8 and n < 2²¹ by truncated power series (71 s with gmpy2), reads off the 8 × 8 block of each odd Hecke operator p T_p by a triangular solve, and propagates the residues c_i(m) mod 2⁸⁽⁹⁻ⁱ⁾ to pm and 2m without loss of precision (the lemma that p T_p preserves **Z**₂[2⁸t] is what makes this exact). Running it reproduces Theorem F:
+
+```
+v2 c_i at m1, 2m1, 4m1: [[32, 24, 20, 18, 13, 15, 11, 15], [44, 31, 27, 24, 23, 20, 21, 18], [42, 38, 34, 31, 30, 27, 27, 24]]
+v2 h_{2 m1}(k), k=1..12: {1: 56, 2: 55, 3: 59, 4: 56, 5: 55, ...}
+```
+
+At n = 2 · 73727 · 1163263 the count for k = 2 has 2-adic valuation 55 while the count for k = 1 has 56, so the comparison that holds for every n < 2²⁰ fails there. The same run checks the method inside the table (13 products of the form 2ᵃ · q · 73727 with q ≤ 13 agree with the table), the integrality slack of the Hecke block (13 bits), and the odd witness 21503 · 253951 · 671743, computed in both orders of the two Hecke operators. The full output is in `output/theorem_f.txt`.
+
+## 10. The trefoil as the modular knot
+
+The complement of the trefoil in S³ is SL(2, **R**)/SL(2, **Z**), the space of unimodular lattices in the plane; the trefoil itself is the link of the cusp y² = x³, the zero set of the discriminant. Periodic orbits of the modular flow are conjugacy classes of hyperbolic matrices A, and Ghys proved that the linking number of the orbit of A with the trefoil is the Rademacher function of A, the integer in the transformation law of log η under A. `modular.py` computes Dedekind sums, the Rademacher function, and this linking number, and checks that it is a class function equal to #R − #L on the word of A in the generators L = ((1,0),(1,1)) and R = ((1,1),(0,1)).
+
+```python
+>>> from primeknots.modular import from_word, trefoil_linking
+>>> trefoil_linking(from_word("RRL")), trefoil_linking(from_word("RLL"))
+(1, -1)
+```
+
+This is the bridge between Sections 1–6 and 7–9: the three-sphere of Mazur's dictionary and the three-sphere whose knots are tied to η, hence to t and the Ramond counts, are the same space.
+
+## 11. The lattice-spacing bound
+
+`simulation.py` records the one quantitative statement in the literature about a discrete spacetime: Beane, Davoudi and Savage observed that a hypercubic lattice of spacing b changes the dispersion relation at order (bE)² and that the cutoff of the cosmic-ray spectrum bounds b from above. The function `lattice_spacing_bound(5e19)` returns about 1.2 × 10⁻¹¹ fm. Nothing in the module decides whether such a lattice exists; it computes what one would do.
+
 ## What this is and what it is not
 
 The dictionary is an analogy that organizes theorems which have the same shape on both sides. Nobody has shown that primes literally are knots, or found a rule that assigns a particular knot type to each prime.
@@ -197,7 +273,7 @@ Everything this package computes is exact or numerically certified for the cases
 - curves with prescribed linking;
 - zeros up to the stated heights.
 
-None of it proves the Riemann hypothesis or any other open conjecture. Confining all primes in a ball, or the critical strip in a sphere, is a change of picture. Every statement about infinitely many primes or zeros stays a statement about infinitely many primes or zeros.
+The code computations, the Leech vectors, the Ramond counts and the Hecke propagation are exact integer arithmetic (the last modulo 2⁶⁴, with the precision bookkeeping stated in the paper). None of it proves the Riemann hypothesis or any other open conjecture, and none of it shows that the universe is a simulation: the codes appear in supersymmetry algebras because doubly-even codes classify adinkras, which is a theorem about graphs, not about computers. Confining all primes in a ball, or the critical strip in a sphere, is a change of picture. Every statement about infinitely many primes or zeros stays a statement about infinitely many primes or zeros.
 
 ## References
 
@@ -210,5 +286,12 @@ None of it proves the Riemann hypothesis or any other open conjecture. Confining
 - Y. Ishida, A. Kuramoto, D. Zheng, *The density of Borromean primes*, arXiv:2403.17957.
 - K. Klenin and J. Langowski, *Computation of writhe in modeling of supercoiled DNA*, Biopolymers 54 (2000) 307–317. The segment formula used in `gauss.py`.
 - The PARI Group, *PARI/GP*, version 2.19 (used through `cypari2`).
+- C. F. Doran, M. G. Faux, S. J. Gates Jr., T. Hübsch, K. M. Iga, G. D. Landweber, R. L. Miller, *Codes and supersymmetry in one dimension*, Adv. Theor. Math. Phys. 15 (2011) 1909–1970. arXiv:1108.4124.
+- J. H. Conway, N. J. A. Sloane, *Sphere Packings, Lattices and Groups*, 3rd ed., Springer, 1999. Chapters 10–12: the Golay code and the Leech lattice.
+- E. Witten, *Three-dimensional gravity revisited*, arXiv:0706.3359. The extremal theories and their Ramond partition functions.
+- É. Ghys, *Knots and dynamics*, Proceedings of the ICM 2006, vol. I, 247–277. Modular knots and the Rademacher function.
+- H. Rademacher, E. Grosswald, *Dedekind Sums*, Carus Monographs 16, MAA, 1972.
+- S. R. Beane, Z. Davoudi, M. J. Savage, *Constraints on the universe as a numerical simulation*, Eur. Phys. J. A 50 (2014) 148. doi:10.1140/epja/i2014-14148-0.
+- D. Bhattacharjee, P. Samal, R. Ghora, *The Arithmetic Code of Spacetime Dimension* (the paper this repository accompanies): Theorems C, D, E, F and the Hecke lemma.
 
 MIT License.
